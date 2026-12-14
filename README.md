@@ -51,7 +51,7 @@ Ausweichwege in der Vorschau:
 ## Updates einspielen
 
 1. Geänderte Dateien im Repository ersetzen.
-2. In `sw.js` die Zeile `const CACHE='laufzettel-v4';` hochzählen (`v5`, `v6`, …).
+2. In `sw.js` die Zeile `const CACHE='laufzettel-v5';` hochzählen (`v6`, `v7`, …).
 3. Die App auf dem iPhone einmal mit Netz öffnen, schließen, wieder öffnen.
 
 Gespeicherte Laufzettel bleiben bei Updates erhalten (Speicherschlüssel `cgb-laufzettel-v1`).
