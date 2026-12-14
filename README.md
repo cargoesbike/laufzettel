@@ -48,7 +48,7 @@ siehe Hinweis zu getrennten Speichern).
 ## Updates einspielen
 
 1. Geänderte Dateien im Repository ersetzen.
-2. In `sw.js` die Zeile `const CACHE='laufzettel-v2';` hochzählen (`v3`, `v4`, …).
+2. In `sw.js` die Zeile `const CACHE='laufzettel-v3';` hochzählen (`v4`, `v5`, …).
 3. Die App auf dem iPhone einmal mit Netz öffnen, schließen, wieder öffnen.
 
 Gespeicherte Laufzettel bleiben bei Updates erhalten (Speicherschlüssel `cgb-laufzettel-v1`).

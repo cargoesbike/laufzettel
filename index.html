@@ -85,6 +85,7 @@ header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 .eh{background:var(--lime);padding-top:12px}
 .eh h1{font-size:clamp(26px,6vw,40px);margin:2px 0 2px}
 .eh .sub{font-size:15px;color:var(--soft)}
+.ehr{display:flex;justify-content:space-between;gap:12px}
 .back{background:none;border:0;padding:0;min-height:44px;color:var(--pink);font-weight:500;text-decoration:underline}
 .tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;scrollbar-width:none;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)}
 .tabs::-webkit-scrollbar{display:none}
@@ -126,7 +127,7 @@ textarea.f{min-height:84px;resize:vertical}
 </style>
 <section id="edit">
   <div class="eh"><div class="wrap">
-    <button class="back" id="back">Alle Laufzettel</button>
+    <div class="ehr"><button class="back" id="back">Alle Laufzettel</button><button class="back" id="delE">Laufzettel löschen</button></div>
     <div class="eb" id="etype"></div><h1 id="etitle"></h1><div class="sub" id="esub"></div>
     <div class="tabs" id="tabs" role="tablist"></div>
   </div></div>
@@ -416,6 +417,9 @@ document.addEventListener('click',ev=>{
  if(d==='del'){toDel={e:cur,i:db.indexOf(cur)};db=db.filter(x=>x!==cur);save();$('dlg').style.display='none';cur=null;renderList();show('list');toast('Laufzettel gelöscht');return}
 });
 document.addEventListener('input',ev=>{const t=ev.target;if(!cur)return;if(t.dataset.v){cur.v[t.dataset.v]=t.value;const dk=DATEOF[t.dataset.v];if(dk&&t.value.trim()&&!cur.v[dk])cur.v[dk]=today();save();if($('gate').style.display==='block')updGate();if(['modell','kunde','name','rad'].includes(t.dataset.v))head()}if(t.dataset.note){cur.n[t.dataset.note]=t.value;save();if($('gate').style.display==='block')updGate()}if(t.dataset.reason){cur.r=cur.r||{};cur.r[t.dataset.reason]=t.value;save();if($('gate').style.display==='block')updGate();else updProg()}});
+const filled=e=>Object.entries(e.v).filter(([k,x])=>String(x??'').trim()&&!(k==='anlief'&&x===today())).length+Object.keys(e.s).length+Object.values(e.n).filter(x=>String(x).trim()).length+Object.values(e.r||{}).filter(x=>String(x).trim()).length;
+$('delE').onclick=()=>{const n=filled(cur),t=T[cur.type];if(!n){toDel={e:cur,i:db.indexOf(cur)};db=db.filter(x=>x!==cur);save();cur=null;renderList();show('list');toast('Leerer Laufzettel gelöscht');return}
+ $('dlgB').innerHTML=`<div class="eb">Achtung</div><h2 id="dlgT">Laufzettel löschen?</h2><p>„${esc(t.who(cur.v))}, ${esc(t.rad(cur.v))}“ enthält schon ${n} Angabe${n>1?'n':''}. Wurde der Laufzettel noch nicht gedruckt, sind sie danach verloren.</p><div class="a"><button class="pill s" data-d="close">Abbrechen</button><button class="pill d" data-d="del">Löschen</button></div>`;$('dlg').style.display='flex';$('dlgB').querySelector('button').focus()};
 $('back').onclick=()=>{cur=null;renderList();show('list')};
 function preview(){$('sh1').innerHTML=page1(cur);$('sh2').innerHTML=page2(cur);show('pv')}
 let gateIds=[],noteIds=[],peopleIds=[];
