@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Werkstatt-Laufzettel</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Laufzettel">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#111111,#ffffff);--soft:light-dark(#5a5a5a,#b4b4b4);--bg:light-dark(#ffffff,#111111);--lime:light-dark(#ecefb4,#24251a);--line:light-dark(rgba(17,17,17,.14),rgba(255,255,255,.16));--pink:light-dark(#b8336f,#ecefb4);--neon:#eef95a;--btn:light-dark(#111111,#eef95a);--btnt:light-dark(#eef95a,#111111);--r:12px;--gut:max(16px,env(safe-area-inset-left))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;margin:0}
+.eb{font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(var(--gut),clamp(16px,4vw,40px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.pill{border:0;border-radius:999px;min-height:48px;padding:0 22px;font-weight:500;letter-spacing:.01em;background:var(--btn);color:var(--btnt)}
+.pill.s{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pill.d{background:#b8336f;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:#111;color:#fff;padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.wm{display:flex;align-items:baseline;gap:8px}
+.wm b{font-family:Oswald,sans-serif;font-weight:600;font-size:21px;letter-spacing:.03em}
+.wm span{font-size:13px;color:#ecefb4}
+.top .sp{flex:1}
+.lock{font-size:12px;color:#ecefb4;display:flex;gap:6px;align-items:center;text-align:right}
+.lock i{flex:none;width:8px;height:8px;border-radius:50%;background:#ecefb4}
+.proto{background:var(--lime);font-size:13px;padding:8px 0;color:var(--ink)}
+@media(max-width:600px){.lock .lg{display:none}}
+@media(min-width:601px){.lock .sm{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="wm"><b>CARGOESBIKE</b><span>Werkstatt</span></div><div class="sp"></div>
+  <div class="lock"><i></i><span class="lg">Daten bleiben nur auf diesem Gerät</span><span class="sm">Nur lokal</span></div>
+</div></header>
+
+<style>
+#list{padding-block:clamp(24px,5vw,48px) 48px}
+#list h1{font-size:clamp(30px,6vw,48px);margin:6px 0 8px}
+#list .lead{font-weight:300;font-size:17px;max-width:60ch;margin:0 0 16px;color:var(--soft)}
+.new{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:32px;max-width:480px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{border:0;text-align:left;background:var(--lime);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px;min-height:150px;color:var(--ink)}
+.card h3{font-size:22px;font-weight:500}
+.card .rad{font-size:16px;font-weight:500}
+.card .m{font-size:14px;color:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--ink)}
+.card .st{display:flex;justify-content:space-between;font-size:13px;font-weight:500;padding-top:6px}
+.card.old{box-shadow:inset 0 0 0 2px #b8336f}
+.empty{padding:24px;border-radius:var(--r);background:var(--lime);max-width:60ch}
+.foot{margin-top:32px;font-size:14px;color:var(--soft);display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center}
+.lnk{background:none;border:0;color:var(--pink);text-decoration:underline;padding:8px 0;min-height:44px}
+</style>
+<main id="list" class="wrap">
+  <div class="new">
+    <button class="pill" data-new="aufbau">Neuer Aufbau</button>
+    <button class="pill s" data-new="insp">Neue Inspektion</button>
+  </div>
+  <div class="eb">Offene Laufzettel</div>
+  <h1>Heutige Werkstatt-Aufgaben</h1>
+  <p class="lead">Jeder Laufzettel bleibt hier, bis er gedruckt und gelöscht ist.</p>
+  <div class="cards" id="cards"></div>
+  <div class="foot"><span id="cnt"></span><button class="lnk" id="wipe">Alle Daten auf diesem Gerät löschen</button></div>
+</main>
+
+<style>
+#edit{display:none;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.eh{background:var(--lime);padding-top:12px}
+.eh h1{font-size:clamp(26px,6vw,40px);margin:2px 0 2px}
+.eh .sub{font-size:15px;color:var(--soft)}
+.back{background:none;border:0;padding:0;min-height:44px;color:var(--pink);font-weight:500;text-decoration:underline}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:12px;scrollbar-width:none;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;padding:10px 14px 12px;border-radius:var(--r) var(--r) 0 0;font-weight:500;white-space:nowrap;display:flex;gap:6px;align-items:center;min-height:48px;color:var(--ink)}
+.tab small{font-weight:400;color:var(--soft);font-size:12px}
+.tab[aria-selected=true]{background:var(--bg)}
+.grp{padding-top:22px}
+.grp h2{font-size:22px;font-weight:500;margin-bottom:4px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.it .l{font-size:16px;line-height:1.3}
+.it .h{display:block;font-size:13px;color:var(--soft)}
+.seg{display:flex;gap:4px}
+.seg button{width:46px;height:46px;border-radius:10px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:transparent;font-weight:700;font-size:18px;color:var(--ink);padding:0}
+.seg button[aria-pressed=true].ok,.seg button[aria-pressed=true].fx{background:var(--ink);color:var(--bg);box-shadow:none}
+.seg button[data-st=ok][aria-pressed=true]{background:light-dark(#1f6b45,#2e8a5a);color:#fff;box-shadow:none}
+.seg button[data-st=wv][aria-pressed=true]{background:#eef95a;color:#111;box-shadow:inset 0 0 0 1.5px #111}
+.seg button .ic{width:26px;height:26px;display:block;margin:auto}
+.sheet .bx .ic{width:10px;height:10px;display:block;margin:0 auto;stroke-width:3}
+.seg button[aria-pressed=true].bad{background:#b8336f;color:#fff;box-shadow:none}
+.seg button[aria-pressed=true].na{background:var(--line);box-shadow:none}
+.seg.yn button{width:auto;min-width:64px;padding:0 12px;font-size:15px;font-weight:500}
+.it .note{grid-column:1/-1}
+input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:10px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--bg);padding:10px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+textarea.f{min-height:84px;resize:vertical}
+.it.fld,.it.wide{grid-template-columns:1fr;gap:4px}
+.it.fld .l,.it.wide .l{font-size:14px;color:var(--soft)}
+.num{display:flex;gap:8px;align-items:center}.num input{width:110px}
+@media(min-width:700px){.it.fld{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}.it.fld .l{font-size:16px;color:var(--ink)}}
+.sign{margin:24px 0 8px;padding:16px;border-radius:var(--r);background:var(--lime)}
+.sign h3{font-size:19px;font-weight:500;margin-bottom:10px}
+.sign .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.sign label{font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:4px}
+.next{margin-top:20px;width:100%}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.dock .wrap{display:flex;gap:12px;align-items:center}
+.dock .p{flex:1;font-size:13px;line-height:1.3}
+.dock .bar{background:rgba(255,255,255,.2);margin-top:6px}.dock .bar i{background:#ecefb4}
+.dock .pill{background:var(--neon);color:#111;padding:0 18px;flex:none}
+</style>
+<section id="edit">
+  <div class="eh"><div class="wrap">
+    <button class="back" id="back">Alle Laufzettel</button>
+    <div class="eb" id="etype"></div><h1 id="etitle"></h1><div class="sub" id="esub"></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </div></div>
+  <div class="wrap" id="body"></div>
+  <div class="dock"><div class="wrap">
+    <div class="p"><span id="prog"></span><div class="bar"><i id="progb"></i></div></div>
+    <button class="pill" id="toPrint">Drucken</button>
+  </div></div>
+</section>
+
+<style>
+#gate{display:none;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#gate .gh{background:#b8336f;color:#fff;padding:16px 0 20px}
+#gate .gh h1{font-size:clamp(26px,6vw,40px);margin:4px 0 6px}
+#gate .gh p{margin:0;max-width:60ch}
+#gate .gh .eb{color:#fff}
+#gate .gh .back{color:#fff}
+.gi2{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.gi2 .t{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gi2 .t b{font-weight:500;font-size:16px}
+.gi2 .t small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.gi2 .go{flex:none;background:none;border:0;color:var(--pink);text-decoration:underline;font-weight:500;min-height:44px;padding:0 4px}
+.gi2.okd input,.gi2.okd textarea{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#gate h2{font-size:20px;font-weight:500;margin-top:22px}
+.pill:disabled{opacity:.35;cursor:not-allowed}
+.it .why{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#b8336f;font-weight:500}
+.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{background:var(--lime)}100%{background:transparent}}
+</style>
+<section id="gate">
+  <div class="gh"><div class="wrap">
+    <button class="back" id="gBack">Zurück zur Checkliste</button>
+    <div class="eb">Vor dem Druck</div>
+    <h1 id="gT"></h1>
+    <p id="gS"></p>
+  </div></div>
+  <div class="wrap" id="gL"></div>
+  <div class="dock"><div class="wrap">
+    <div class="p" id="gP"></div>
+    <button class="pill" id="gGo" disabled>Zum Druck</button>
+  </div></div>
+</section>
+
+<style>
+#pv{display:none;position:fixed;inset:0;background:#3a3a3a;overflow:auto;z-index:5;-webkit-overflow-scrolling:touch}
+#pv .pb{position:sticky;top:0;background:#111;color:#fff;z-index:1;padding-top:env(safe-area-inset-top)}
+#pv .pb .wrap{display:flex;gap:10px;align-items:center;min-height:64px}
+#pv .pb .sp{flex:1}
+#pv .pb .pill{background:var(--neon);color:#111}
+#pv .pb .pill.s{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+#pv .hint{font-size:13px;color:#ecefb4;padding:10px 0 0}
+#pv .pl{color:#fff;font:500 12px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;width:min(210mm,100% - 24px);margin:18px auto 6px}
+.sheet{background:#fff;color:#111;width:min(210mm,100% - 24px);margin:0 auto 12px;padding:11mm 12mm;font:9.5pt/1.35 Roboto,Arial,sans-serif;color-scheme:light}
+.sheet .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;gap:12px}
+.sheet .hd h1{font-size:20pt}
+.sheet .lg{font-family:Oswald,sans-serif;font-weight:600;font-size:11pt;letter-spacing:.03em}
+.sheet .intro{margin:0 0 6px}
+.sheet .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px;margin-bottom:4px}
+.sheet .meta div{border-bottom:1px solid #bbb;padding:3px 0;min-height:30px}
+.sheet .meta span{display:block;font-size:7pt;text-transform:uppercase;letter-spacing:.06em;color:#5a5a5a}
+.sheet h4{font:500 7.5pt Roboto,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:7px 0 1px;color:#5a5a5a;break-after:avoid}
+.sheet .gi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.sheet .r{display:flex;gap:6px;padding:1.5px 0;border-bottom:1px dotted #ccc;break-inside:avoid}
+.sheet .bx{flex:none;width:12px;height:12px;border:1px solid #111;font-size:8.5pt;line-height:11px;text-align:center;font-weight:700;margin-top:1px}
+.sheet .bx.bad{background:#111;color:#fff}
+.sheet .r em{font-style:normal;color:#5a5a5a}
+.sheet .nt{border:1px solid #bbb;padding:4px 6px;margin:4px 0;white-space:pre-wrap;break-inside:avoid}
+.sheet .nt em{font-style:normal;font-weight:500;display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.06em;color:#5a5a5a}
+.sheet .stg{font-size:9pt;font-weight:500;background:#ecefb4;padding:3px 6px;margin-top:8px}
+.sheet .leg{font-size:8pt;color:#5a5a5a;text-align:right}
+.sheet .sg{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:14px;margin-top:14px;break-inside:avoid}
+.sheet .sg div{font-size:7.5pt;color:#5a5a5a}
+.sheet .sg b{display:block;min-height:26px;border-bottom:1px solid #111;color:#111;font-weight:500;font-size:10pt;padding-top:8px}
+.sheet .bye{font-family:Oswald,sans-serif;font-size:15pt;margin-top:10px}
+.sheet .ok{padding:8px;background:#ecefb4}
+.sheet .fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px}
+.sheet .fs div{padding:2px 0;border-bottom:1px dotted #ccc}
+.sheet .fs span{color:#5a5a5a}
+@media screen and (max-width:600px){.sheet{padding:16px;font-size:8.5pt}.sheet .gi,.sheet .fs{grid-template-columns:1fr}.sheet .meta{grid-template-columns:1fr 1fr}#pv .hint{display:none}}
+@page{size:A4;margin:10mm}
+@media print{
+  body>*:not(#pv){display:none!important}
+  #pv{display:block!important;position:static;background:#fff;overflow:visible}
+  #pv .pb,#pv .pl,#dlg,#toast{display:none!important}
+  .sheet{width:auto;margin:0;padding:0}
+  .sheet.p2{break-before:page}
+}
+</style>
+<div id="pv">
+  <div class="pb"><div class="wrap">
+    <button class="pill s" id="pvBack">Zurück</button><div class="sp"></div>
+    <button class="pill" id="doPrint">Drucken / PDF</button>
+  </div><div class="wrap hint">2 Seiten A4. Für ein PDF auf dem iPhone: im Druckdialog auf „Teilen“ → „In Dateien sichern“.</div></div>
+  <div class="pl">Seite 1 · für den Kunden</div>
+  <div class="sheet" id="sh1"></div>
+  <div class="pl">Seite 2 · intern</div>
+  <div class="sheet p2" id="sh2"></div>
+  <div style="height:40px"></div>
+</div>
+
+<style>
+#dlg{display:none;position:fixed;inset:0;background:rgba(17,17,17,.6);z-index:9;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+#dlg .bx{background:var(--bg);border-radius:var(--r);padding:24px;max-width:480px;width:100%}
+#dlg h2{font-size:26px;margin:6px 0 10px}
+#dlg p{margin:0 0 20px;color:var(--soft)}
+#dlg .a{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:601px){#dlg{align-items:center}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:6px 6px 6px 18px;display:none;align-items:center;gap:12px;z-index:10;font-size:15px;white-space:nowrap}
+#toast button{background:var(--neon);color:#111;border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:500}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="bx" id="dlgB"></div></div>
+<div id="toast"><span id="toastT"></span><button id="undo">Rückgängig</button></div>
+
+<script>
+{
+// k: c=Prüfpunkt, yn, t, d, ta, n, sel · x=nur intern (nie auf Kundenseite) · c1=auf Kundenseite, obwohl Phase intern
+const IC_WV='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12A8 8 0 1 0 6.34 6.34"/><path d="M6.34 2.4V6.34H10.3"/><path d="M12 8v4.3l2.9 1.8"/></svg>';
+const C=(l,h,o)=>({k:'c',l,h,...o}),YN=l=>({k:'yn',l}),TX=(l,h)=>({k:'t',l,h}),DT=l=>({k:'d',l}),TA=(l,o)=>({k:'ta',l,...o}),NU=(l,u)=>({k:'n',l,u}),SE=(l,o)=>({k:'sel',l,o}),Q=l=>({k:'c',l,q:'yn'}),D=(l,w)=>({k:'c',l,q:'dmg',w});
+const T={
+ aufbau:{name:'Aufbau-Checkliste',short:'Aufbau',stat:[['ok','✓','erledigt'],['bad','!','Problem']],
+  who:v=>v.kunde||'Lagerrad, noch kein Kunde',rad:v=>v.modell||'Rad noch nicht eingetragen',
+  cust:{title:'Dein Rad ist startklar',intro:'Wir haben dein Rad vor der Übergabe aufgebaut, eingestellt und Probe gefahren. Diese Punkte sind erledigt:',meta:['kunde','modell','rahmen'],date:'sg2datumuebergabe',mech:'sg2mechaniker',bye:'Viel Freude mit deinem Rad!'},
+  stages:[
+   {t:'Annahme',groups:[{t:'Laufzettel anlegen',i:[TX('Rad / Modell'),TX('Name Erstprüfer'),DT('Datum Anlieferung'),C('Verpackung kontrollieren','ggf. Bilder in Rekla-Ordner'),YN('Rekla'),YN('Rad verkauft?'),TX('Kunde','Name, falls verkauft'),C('Kundenauftrag ausdrucken'),C('Kundenkiste anlegen'),C('Anbauteile zusammenstellen'),C('Fehlende Anbauteile markieren','ggf. nachbestellen'),YN('Bestellt')]}]},
+   {t:'Pre-Check',groups:[
+     {t:'Auspacken',i:[C('Verpackung entfernen'),C('Auf Vollständigkeit prüfen'),TX('Rahmennummer')]},
+     {t:'Rahmen-Check',i:[D('Kratzer',1),D('Macken oder Dellen',1),Q('Anbauteile möglich?'),Q('Bremsaufnahme plan?'),D('Sonstige Mängel')]},
+     {t:'Bremsen',i:[Q('Druckpunkt vorhanden?'),Q('Scheiben gerade?'),Q('Sattelsitz gerade?')]},
+     {t:'Abschluss Pre-Check',i:[TA('Sonstige Mängel'),DT('Datum Qualitätscheck')]}],
+    sign:{t:'Übernahme bestätigt von Werkstatt. Freigegeben für Aufbau.',f:['Datum','Mechaniker']}},
+   {t:'Aufbau',cust:1,groups:[
+     {t:'Lenkung & Laufräder',i:[C('Lenker gerade und fest'),C('Steuersatz richtig eingestellt'),C('Laufräder einsetzen'),C('Laufrad schleiffrei, Rundlauf'),C('Reifen Rundlauf'),C('Felgen Rundlauf'),C('Modellspezifische Anleitung beachtet')]},
+     {t:'Bremsen',i:[C('Schleiffrei einstellen'),C('ggf. entlüften'),C('ggf. planfräsen','Extra-Rechnung an Hersteller',{x:1})]},
+     {t:'Schaltung / Antrieb',i:[C('Einstellen'),C('Schaltauge prüfen'),C('Rundlauf Riemen/Kette'),C('Riemenspannung'),C('Riemen akustisch/optisch'),C('Nabe akustisch/optisch')]},
+     {t:'Verschraubungen',i:[C('Gepäckträger'),C('Kurbel'),C('Kettenblatt/Spider'),NU('Pedale montiert','Nm'),C('Sattelstütze'),C('Sattel'),C('Laufräder'),C('Lenkung/Cockpit')]},
+     {t:'Cockpit',i:[C('Ergonomie'),C('Schalthebel leichtgängig'),C('Griffe fest'),C('Klingel Funktion'),C('Display Funktion'),C('Verstellbare Vorbauten Funktion')]},
+     {t:'Software',i:[C('Update'),C('Intervall 200 km')]},
+     {t:'Anbauteile',i:[C('Alle Anbauteile nach Liste verbaut'),TA('Fehlende Teile',{x:1})]},
+     {t:'Finalisierung',i:[C('Probefahrt & Einbremsen'),C('ggf. nochmal schleiffrei einstellen'),TA('Interne Bemerkungen',{x:1})]}],
+    sign:{t:'Rad an Verkauf übergeben',f:['Datum Übergabe','Mechaniker']}},
+   {t:'Verkaufscheck',groups:[{t:'Verkaufscheck final',i:[C('2. Probefahrt (4 Augen / 4 Beine)','',{c1:1}),C('Kundenkiste checken'),C('Sticker HR und Kiste'),C('Rechnung final fertig'),C('Kunden informieren, Übergabe terminieren')]}],
+    sign:{t:'Freigegeben für den Verkauf',f:['Datum','Verkäufer']}}]},
+ insp:{name:'Inspektion',short:'Inspektion',stat:[['ok','✓','in Ordnung'],['wv',IC_WV,'Wiedervorlage'],['bad','!','nicht behebbar']],
+  who:v=>v.name||'Name fehlt',rad:v=>v.rad||'Rad noch nicht eingetragen',
+  cust:{title:'Inspektion',intro:'',meta:['name','rad','umfang'],date:'datum',mech:'deinmechaniker',bye:'Gute Fahrt!',after:['wasichdirnocherzaehlenwollte','verbautebauteile','naechsterservicein']},
+  stages:[
+   {t:'Annahme',groups:[{t:'Annahme',i:[SE('Umfang',['S','M','L']),TX('Name'),TX('Rad'),TX('Tel'),SE('Schlüssel',['analog','digital']),TX('Leasing-ID'),TA('Was ist zu tun'),TX('KVA'),DT('Bis wann ist das Rad fertig')]}]},
+   {t:'Prüfung',cust:1,groups:[
+     {t:'1. Rahmen und Fahrwerk',i:[C('Rahmen optische Überprüfung'),C('Fahrwerk Spiel?'),C('Fahrwerk Einstellung'),C('Verschraubungen'),C('Sattel und Sattelstütze'),C('Gepäckträgerverschraubung'),C('Ständer'),TA('Notizen Rahmen')]},
+     {t:'2. Antrieb',i:[C('Kette/Riemen'),C('Kassette/Ritzel'),C('Kettenblatt'),C('Schaltröllchen'),C('Schaltwerk/Umwerfer/Index'),TA('Notizen Antrieb')]},
+     {t:'3. Bremsen',i:[C('Bremsbeläge'),C('Bremsscheibe'),C('Hydraulik'),C('Plan/Gerade'),TA('Notizen Bremsen')]},
+     {t:'4. Laufräder und Reifen',i:[C('Rundlauf Felge'),C('Rundlauf Reifen'),C('Reifen Verschleiß'),C('Speichenspannung'),C('Nabenspiel'),NU('Luftdruck','bar'),TA('Notizen Laufräder')]},
+     {t:'5. Licht',i:[C('Frontlampe'),C('Rücklicht'),C('Dynamo'),C('Verkabelung'),TA('Notizen Licht')]},
+     {t:'6. Cockpit',i:[C('Steuersatzspiel'),C('Verschraubungen Lenkung/Vorbau'),C('Druckpunkt Bremsen'),C('Klingel'),C('Ergonomie'),TA('Notizen Cockpit')]},
+     {t:'7. E-Bike-System',i:[C('Software-Update/Protokoll'),C('Intervall'),C('Motor'),C('Akku'),TA('Notizen E-Bike')]}]},
+   {t:'Abschluss',cust:1,groups:[{t:'8. Finale Abschlussprüfung',i:[C('Probefahrt'),C('Einbremsen'),C('Sauber?'),TA('Kommentare'),TA('Verbaute Bauteile'),TX('Nächster Service in'),DT('Datum'),TX('Dein Mechaniker')]}]}]}
+};
+const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'');
+const ALIAS={radmodell:'modell',nameerstpruefer:'pruefer',datumanlieferung:'anlief',datumqualitaetscheck:'qc',rahmennummer:'rahmen',leasingid:'leasing',biswannistdasradfertig:'fertig',kommentare:'wasichdirnocherzaehlenwollte'};
+for(const t of Object.values(T)){t.all=[];t.stages.forEach((s,si)=>{s.groups.forEach(g=>g.i.forEach(it=>{const b=slug(it.l);it.id=ALIAS[b]||b;if(t.all.some(x=>x.id===it.id))it.id+=si;it.si=si;it.g=g.t;it.cu=!!((s.cust&&!it.x)||it.c1);t.all.push(it)}));if(s.sign)s.sign.ids=s.sign.f.map(f=>'sg'+si+slug(f))})}
+const label=(t,id)=>{const it=T[t].all.find(x=>x.id===id);return it?it.l.replace(/\?$/,''):id};
+
+const KEY='cgb-laufzettel-v1';
+let db=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s||!/^\d{4}-\d\d-\d\d$/.test(s))return s||'';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const fmtV=(t,id,v)=>{const it=T[t].all.find(x=>x.id===id);return /^sg\d*datum/.test(id)||it&&it.k==='d'?fmtD(v):(v||'')+(v&&it&&it.u?' '+it.u:'')};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):[]}catch(e){db=[]}
+// alter Status „E erledigt“ = behoben, also in Ordnung
+db.forEach(e=>{for(const k in e.s)if(e.s[k]==='fx'||e.s[k]==='na')e.s[k]='ok'});
+
+const why=(e,id)=>((e.r||{})[id]||'').trim();
+const done=(e,it)=>!!(e.s[it.id]||why(e,it.id));
+const openItems=e=>T[e.type].all.filter(x=>x.k==='c'&&!done(e,x));
+function prog(e,si){const its=T[e.type].all.filter(x=>x.k==='c'&&(si==null||x.si===si));return [its.filter(x=>done(e,x)).length,its.length]}
+function stageOf(e){const t=T[e.type];for(let i=0;i<t.stages.length;i++){const[d,n]=prog(e,i);if(d<n)return t.stages[i].t}return'Alles erledigt'}
+const $=id=>document.getElementById(id);
+
+function renderList(){
+ const cs=db.slice().sort((a,b)=>b.created-a.created);
+ $('cards').innerHTML=cs.length?cs.map(e=>{const t=T[e.type];const[d,n]=prog(e);const age=Math.floor((Date.now()-e.created)/864e5);const old=age>=5;
+  return `<button class="card${old?' old':''}" data-open="${esc(e.id)}"><span class="eb">${t.short}</span><h3>${esc(t.who(e.v))}</h3><span class="rad">${esc(t.rad(e.v))}</span><span class="m">${old?'<b style="color:#b8336f">Seit '+age+' Tagen offen, bitte drucken</b>':(age?'Seit '+age+' Tag'+(age>1?'en':'')+' offen':'Heute angelegt')}</span><div class="bar"><i style="width:${n?d/n*100:0}%"></i></div><span class="st"><span>${esc(stageOf(e))}</span><span>${d} von ${n}</span></span></button>`}).join('')
+ :'<div class="empty"><h3 style="font-size:22px;margin-bottom:6px">Keine offenen Laufzettel</h3>Auf diesem Gerät sind keine Daten gespeichert.</div>';
+ $('cnt').textContent=db.length+' Laufzettel auf diesem Gerät';
+}
+
+let cur=null,stage=0;
+const ph=(e,it,s)=>s==='wv'?'Was musst du zur Fertigstellung noch tun?':it.w?'Wo?':it.q==='dmg'?'Welche?':it.q==='yn'?'Was stimmt nicht?':e.type==='insp'?'Was muss ausgetauscht werden?':'Was ist das Problem?';
+const needNote=e=>T[e.type].all.filter(x=>x.k==='c'&&(e.s[x.id]==='bad'||e.s[x.id]==='wv')&&!(e.n[x.id]||'').trim());
+const people=e=>e.type==='aufbau'?[['pruefer','Annahme','Name Erstprüfer'],['sg1mechaniker','Freigabe für Aufbau','Mechaniker'],['sg2mechaniker','Rad an Verkauf übergeben','Mechaniker'],['sg3verkaeufer','Freigabe für den Verkauf','Verkäufer']]:[['deinmechaniker','Inspektion','Dein Mechaniker']];
+const missPeople=e=>people(e).filter(([id])=>!(e.v[id]||'').trim());
+const DATEOF={sg1mechaniker:'sg1datum',sg2mechaniker:'sg2datumuebergabe',sg3verkaeufer:'sg3datum',deinmechaniker:'datum'};
+const wvItems=e=>T[e.type].all.filter(x=>x.k==='c'&&e.s[x.id]==='wv');
+function itemHTML(e,it){
+ const t=T[e.type],v=e.v[it.id]??'',s=e.s[it.id];
+ if(it.k==='c')return `<div class="it" data-it="${it.id}"><span class="l">${esc(it.l)}${it.h?`<span class="h">${esc(it.h)}</span>`:''}</span><div class="seg${it.q?' yn':''}" role="group" aria-label="${esc(it.l)}">${(it.q==='yn'?[['ok','Ja','Ja'],['bad','Nein','Nein']]:it.q==='dmg'?[['ok','Nein','Nein'],['bad','Ja','Ja']]:t.stat).map(([k,sym,lb])=>`<button class="${k}" data-st="${k}" aria-pressed="${s===k}" aria-label="${lb}">${sym}</button>`).join('')}</div>${s==='bad'||s==='wv'?`<input class="f note" data-note="${it.id}" placeholder="${ph(e,it,s)}" value="${esc(e.n[it.id]||'')}">`:''}${!s&&(e.r||{})[it.id]!=null?`<label class="why">Nicht geprüft, weil …<input class="f" data-reason="${it.id}" value="${esc(e.r[it.id])}"></label>`:''}</div>`;
+ if(it.k==='yn'||it.k==='sel'){const o=it.o||['ja','nein'];return `<div class="it" data-it="${it.id}"><span class="l">${esc(it.l)}</span><div class="seg yn">${o.map(x=>`<button class="ok" data-yn="${esc(x)}" aria-pressed="${v===x}">${esc(x==='ja'?'Ja':x==='nein'?'Nein':x)}</button>`).join('')}</div></div>`}
+ if(it.k==='ta')return `<div class="it wide"><label class="l" for="f_${it.id}">${esc(it.l)}</label><textarea class="f" id="f_${it.id}" data-v="${it.id}">${esc(v)}</textarea></div>`;
+ if(it.k==='n')return `<div class="it fld"><label class="l" for="f_${it.id}">${esc(it.l)}</label><span class="num"><input class="f" id="f_${it.id}" data-v="${it.id}" inputmode="decimal" value="${esc(v)}"><span>${esc(it.u)}</span></span></div>`;
+ return `<div class="it fld"><label class="l" for="f_${it.id}">${esc(it.l)}${it.h?` <span style="font-weight:400">· ${esc(it.h)}</span>`:''}</label><input class="f" id="f_${it.id}" data-v="${it.id}" type="${it.k==='d'?'date':'text'}" ${it.id==='tel'?'inputmode="tel"':''} value="${esc(v)}"></div>`;
+}
+function head(){const t=T[cur.type];$('etype').textContent=t.name;$('etitle').textContent=t.who(cur.v);$('esub').textContent=t.rad(cur.v)}
+function renderEdit(){
+ const e=cur,t=T[e.type],s=t.stages[stage];head();
+ $('tabs').innerHTML=t.stages.map((st,i)=>`<button class="tab" role="tab" aria-selected="${i===stage}" data-tab="${i}">${esc(st.t)}<small></small></button>`).join('');
+ $('body').innerHTML=s.groups.map(g=>`<div class="grp"><h2>${esc(g.t)}</h2>${g.i.map(it=>itemHTML(e,it)).join('')}</div>`).join('')
+  +(s.sign?`<div class="sign"><h3>${esc(s.sign.t)}</h3><div class="g">${s.sign.f.map((f,j)=>{const id=s.sign.ids[j];return `<label>${esc(f)}<input class="f" data-v="${id}" type="${/Datum/.test(f)?'date':'text'}" value="${esc(e.v[id]||'')}"></label>`}).join('')}</div></div>`:'')
+  +(stage<t.stages.length-1?`<button class="pill s next" data-tab="${stage+1}">Weiter zu ${esc(t.stages[stage+1].t)}</button>`:'');
+ updProg();
+}
+function updProg(){const[d,n]=prog(cur);$('prog').textContent=n-d?`${d} von ${n} geprüft · ${n-d} offen`:`Alle ${n} Punkte geprüft oder begründet`;$('progb').style.width=(n?d/n*100:0)+'%';
+ document.querySelectorAll('.tab').forEach((b,i)=>{const[x,y]=prog(cur,i);b.querySelector('small').textContent=y?(x===y?'✓':x+'/'+y):''})}
+function show(v){$('list').style.display=v==='list'?'':'none';$('edit').style.display=v==='edit'?'block':'none';$('gate').style.display=v==='gate'?'block':'none';$('pv').style.display=v==='pv'?'block':'none';window.scrollTo(0,0);$('pv').scrollTop=0}
+function open(id,isNew){cur=db.find(x=>x.id===id);stage=0;if(!cur)return;const t=T[cur.type];if(!isNew)for(let i=0;i<t.stages.length;i++){const[d,n]=prog(cur,i);if(d<n){stage=i;break}}renderEdit();show('edit')}
+
+/* Seite 1: kundenfertig */
+function page1(e){
+ const t=T[e.type],c=t.cust,v=e.v,sym=k=>(t.stat.find(x=>x[0]===k)||[])[1]||'';
+ let h=`<div class="hd"><div><div class="lg">CARGOESBIKE</div><h1>${esc(c.title)}</h1></div>${e.type==='insp'?`<div class="leg">${t.stat.filter(x=>x[0]!=='wv').map(x=>x[1]+' '+(x[0]==='bad'?'Austausch nötig':x[2])).join(' · ')}</div>`:''}</div>`;
+ h+=`<div class="meta">${c.meta.map(k=>`<div><span>${esc(label(e.type,k))}</span>${esc(fmtV(e.type,k,v[k]))}</div>`).join('')}</div>`;
+ if(c.intro)h+=`<p class="intro">${esc(c.intro)}</p>`;
+ const groups=[];t.all.filter(it=>it.cu&&!(c.after||[]).includes(it.id)&&![c.date,c.mech].includes(it.id)).forEach(it=>{let g=groups.find(x=>x.t===it.g);if(!g)groups.push(g={t:it.g,i:[]});g.i.push(it)});
+ groups.forEach(g=>{
+  const rows=g.i.map(it=>{
+   if(it.k==='c'){const st=e.s[it.id];if(e.type==='aufbau'?st!=='ok':(!st||st==='wv'))return'';return `<div class="r"><span class="bx${st==='bad'?' bad':''}">${sym(st)}</span><span>${esc(it.l.replace(/^ggf\. /,''))}${st==='bad'&&e.n[it.id]?` <em>– ${esc(e.n[it.id])}</em>`:''}</span></div>`}
+   if(it.k==='ta')return e.v[it.id]?`<div class="r" style="grid-column:1/-1"><span>${esc(e.v[it.id])}</span></div>`:'';
+   return e.v[it.id]?`<div class="r"><span class="bx">✓</span><span>${esc(it.l)}: <b>${esc(fmtV(e.type,it.id,e.v[it.id]))}</b></span></div>`:'';
+  }).join('');
+  if(rows)h+=`<h4>${esc(g.t)}</h4><div class="gi">${rows}</div>`;
+ });
+ if(e.type==='insp'){const nr=t.all.filter(it=>it.k==='c'&&it.cu&&!e.s[it.id]&&why(e,it.id));if(nr.length)h+=`<h4>Nicht geprüft</h4><div class="gi">${nr.map(it=>`<div class="r"><span class="bx">–</span><span>${esc(it.l)} <em>– ${esc(why(e,it.id))}</em></span></div>`).join('')}</div>`}
+ (c.after||[]).forEach(k=>{if(v[k])h+=`<div class="nt"><em>${esc(label(e.type,k))}</em>${esc(v[k])}</div>`});
+ h+=`<div class="sg"><div><b>${esc(fmtD(v[c.date]))}</b>Datum</div><div><b>${esc(v[c.mech]||'')}</b>Dein Mechaniker</div><div><b></b>Unterschrift Werkstatt</div></div><div class="bye">${esc(c.bye)}</div>`;
+ return h;
+}
+/* Seite 2: intern */
+function page2(e){
+ const t=T[e.type],v=e.v,c=t.cust;
+ let h=`<div class="hd"><div><div class="lg">CARGOESBIKE · intern</div><h1>Offene To-dos</h1></div><div class="leg">${esc(t.who(v))}<br>${esc(t.rad(v))}${v.rahmen?' · '+esc(v.rahmen):''}</div></div>`;
+ const nr=t.all.filter(it=>it.k==='c'&&!e.s[it.id]&&why(e,it.id));
+ if(nr.length)h+=`<div class="stg">Nicht geprüft (${nr.length})</div><div class="gi">${nr.map(it=>`<div class="r"><span class="bx"></span><span>${esc(it.l)} <em>· ${esc(it.g)} – ${esc(why(e,it.id))}</em></span></div>`).join('')}</div>`;
+ const open=t.all.filter(it=>it.k==='c'&&!done(e,it));
+ if(open.length){h+=`<div class="stg">Noch nicht erledigt (${open.length})</div>`;t.stages.forEach((s,si)=>{const o=open.filter(x=>x.si===si);if(o.length)h+=`<h4>${esc(s.t)}</h4><div class="gi">${o.map(it=>`<div class="r"><span class="bx"></span><span>${esc(it.l)} <em>· ${esc(it.g)}</em></span></div>`).join('')}</div>`})}
+ else if(!nr.length)h+=`<div class="ok">Alle Prüfpunkte sind geprüft. Keine offenen Punkte.</div>`;
+ const wv=wvItems(e);
+ if(wv.length)h+=`<div class="stg">Wiedervorlage – noch zu tun (${wv.length})</div><div class="gi">${wv.map(it=>`<div class="r"><span class="bx">${IC_WV}</span><span>${esc(it.l)} <em>· ${esc(it.g)}${e.n[it.id]?' – '+esc(e.n[it.id]):''}</em></span></div>`).join('')}</div>`;
+ const bad=t.all.filter(it=>it.k==='c'&&e.s[it.id]==='bad');
+ if(bad.length)h+=`<div class="stg">${e.type==='insp'?'Nicht behebbar – Austausch nötig':'Mängel'} (${bad.length})</div><div class="gi">${bad.map(it=>`<div class="r"><span class="bx bad">!</span><span>${esc(it.l)}${it.q?' <b>'+(it.q==='yn'?'Nein':'Ja')+'</b>':''}${e.n[it.id]?` <em>– ${esc(e.n[it.id])}</em>`:''}</span></div>`).join('')}</div>`;
+ const internF=t.all.filter(it=>!['c','ta'].includes(it.k)&&!it.cu&&!c.meta.includes(it.id)&&!['pruefer','anlief'].includes(it.id));
+ h+=`<div class="stg">Interne Angaben</div><div class="fs">${internF.map(it=>`<div><span>${esc(it.l.replace(/\?$/,''))}:</span> ${esc(fmtV(e.type,it.id,v[it.id]))||'–'}</div>`).join('')}</div>`;
+ const notes=t.all.filter(it=>it.k==='ta'&&(!it.cu)&&v[it.id]&&!(c.after||[]).includes(it.id));
+ notes.forEach(it=>h+=`<div class="nt"><em>${esc(it.l)}</em>${esc(v[it.id])}</div>`);
+ if(e.type==='insp')h+=`<div class="stg">Verantwortlich</div><div class="fs" style="grid-template-columns:1fr"><div><span>Mechaniker:</span> <b>${esc(v.deinmechaniker||'')}</b> · ${esc(fmtD(v.datum))}</div></div>`;
+ const signs=t.stages.filter(s=>s.sign);
+ if(signs.length)h+=`<div class="stg">Verantwortliche</div><div class="fs" style="grid-template-columns:1fr"><div><span>Annahme</span> Erstprüfer: <b>${esc(v.pruefer||'')}</b> · ${esc(fmtD(v.anlief))}</div>${signs.map(s=>`<div><span>${esc(s.sign.t)}</span> ${s.sign.ids.map((id,j)=>esc(s.sign.f[j])+': <b>'+esc(fmtV(e.type,id,v[id]))+'</b>').join(' · ')}</div>`).join('')}</div>`;
+ if(false)h+=`<div class="stg">Freigaben</div><div class="fs" style="grid-template-columns:1fr">${signs.map(s=>`<div><span>${esc(s.sign.t)}</span> ${s.sign.ids.map((id,j)=>v[id]?esc(s.sign.f[j]+': '+fmtV(e.type,id,v[id])):'').filter(Boolean).join(' · ')||'<b>offen</b>'}</div>`).join('')}</div>`;
+ h+=`<p class="leg" style="text-align:left;margin-top:10px">Gedruckt am ${esc(fmtD(today()))}. Die digitalen Daten werden nach dem Druck vom Gerät gelöscht.</p>`;
+ return h;
+}
+
+let toDel=null,undoT=null;
+function dialog(step){
+ const b=$('dlgB');
+ if(step==='ask')b.innerHTML=`<div class="eb">Nach dem Druck</div><h2 id="dlgT">Sind beide Seiten gedruckt?</h2><p>Kundenseite und interne Seite: vollständig und lesbar?</p><div class="a"><button class="pill s" data-d="no">Nein</button><button class="pill" data-d="yes">Ja</button></div>`;
+ if(step==='del')b.innerHTML=`<div class="eb">Lokale Daten</div><h2 id="dlgT">Jetzt vom Gerät löschen?</h2><p>„${esc(T[cur.type].who(cur.v))}, ${esc(T[cur.type].rad(cur.v))}“ wird mit allen Eingaben gelöscht. Danach gibt es nur noch den Ausdruck.</p><div class="a"><button class="pill s" data-d="keep">Behalten</button><button class="pill" data-d="del">Löschen</button></div>`;
+ if(step==='no')b.innerHTML=`<div class="eb">Druck fehlgeschlagen</div><h2 id="dlgT">Nichts wurde gelöscht.</h2><p>Die Daten bleiben gespeichert. Prüfe Drucker oder Papier und versuche es noch einmal.</p><div class="a"><button class="pill s" data-d="close">Später</button><button class="pill" data-d="again">Nochmal</button></div>`;
+ $('dlg').style.display='flex';b.querySelector('button:last-child').focus();
+}
+function toast(msg){$('toastT').textContent=msg;$('toast').style.display='flex';clearTimeout(undoT);undoT=setTimeout(()=>{$('toast').style.display='none';toDel=null},8000)}
+
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('button');if(!el)return;
+ if(el.dataset.new){const e={id:'e'+Date.now().toString(36),type:el.dataset.new,created:Date.now(),v:{},s:{},n:{}};if(e.type==='aufbau')e.v.anlief=today();db.push(e);save();open(e.id,true);return}
+ if(el.dataset.open){open(el.dataset.open);return}
+ if(el.dataset.jump){const it=T[cur.type].all.find(x=>x.id===el.dataset.jump);stage=it.si;renderEdit();show('edit');const n=document.querySelector(`[data-it="${it.id}"]`);if(n){n.scrollIntoView({block:'center'});n.classList.add('flash')}return}
+ if(el.dataset.tab){stage=+el.dataset.tab;renderEdit();window.scrollTo(0,0);return}
+ if(el.dataset.st){const id=el.closest('[data-it]').dataset.it;const it=T[cur.type].all.find(x=>x.id===id);if(cur.s[id]===el.dataset.st)delete cur.s[id];else{cur.s[id]=el.dataset.st;if(cur.r)delete cur.r[id]}save();el.closest('.it').outerHTML=itemHTML(cur,it);updProg();const n=document.querySelector(`[data-note="${id}"]`);if(n&&!n.value)n.focus();return}
+ if(el.dataset.yn!=null){const id=el.closest('[data-it]').dataset.it;const it=T[cur.type].all.find(x=>x.id===id);cur.v[id]=cur.v[id]===el.dataset.yn?'':el.dataset.yn;save();el.closest('.it').outerHTML=itemHTML(cur,it);return}
+ const d=el.dataset.d;
+ if(d==='pv'){$('dlg').style.display='none';preview();return}
+ if(d==='no')return dialog('no');
+ if(d==='yes')return dialog('del');
+ if(d==='again'){$('dlg').style.display='none';doPrint();return}
+ if(d==='close'||d==='keep'){$('dlg').style.display='none';return}
+ if(d==='del'){toDel={e:cur,i:db.indexOf(cur)};db=db.filter(x=>x!==cur);save();$('dlg').style.display='none';cur=null;renderList();show('list');toast('Laufzettel gelöscht');return}
+});
+document.addEventListener('input',ev=>{const t=ev.target;if(!cur)return;if(t.dataset.v){cur.v[t.dataset.v]=t.value;const dk=DATEOF[t.dataset.v];if(dk&&t.value.trim()&&!cur.v[dk])cur.v[dk]=today();save();if($('gate').style.display==='block')updGate();if(['modell','kunde','name','rad'].includes(t.dataset.v))head()}if(t.dataset.note){cur.n[t.dataset.note]=t.value;save();if($('gate').style.display==='block')updGate()}if(t.dataset.reason){cur.r=cur.r||{};cur.r[t.dataset.reason]=t.value;save();if($('gate').style.display==='block')updGate();else updProg()}});
+$('back').onclick=()=>{cur=null;renderList();show('list')};
+function preview(){$('sh1').innerHTML=page1(cur);$('sh2').innerHTML=page2(cur);show('pv')}
+let gateIds=[],noteIds=[],peopleIds=[];
+function renderGate(){
+ const t=T[cur.type];gateIds=openItems(cur).map(x=>x.id);noteIds=needNote(cur).map(x=>x.id);peopleIds=missPeople(cur).map(x=>x[0]);const all=gateIds.length+noteIds.length+peopleIds.length;
+ $('gS').textContent=(gateIds.length?(cur.type==='insp'?'Prüfe die Punkte noch, oder schreib dazu, warum sie nicht geprüft werden konnten. Diese Begründung steht auf beiden Seiten: auf der Kundenseite unter „Nicht geprüft“ und auf der internen Seite. ':'Prüfe die Punkte noch, oder schreib dazu, warum sie nicht geprüft werden konnten. Diese Begründung steht nur auf der internen Seite, nicht auf der Kundenseite. '):'')+(peopleIds.length?'Jeder Abschnitt braucht eine verantwortliche Person, sonst kann nicht gedruckt werden.':'');
+ const ph2=peopleIds.length?`<h2>Verantwortliche fehlen</h2>`+people(cur).filter(x=>peopleIds.includes(x[0])).map(([id,sec,role])=>`<div class="gi2" data-g="${id}" data-gp="1"><div class="t"><b>${esc(sec)}<small>${esc(role)}</small></b></div><input class="f" data-v="${id}" placeholder="Name" value="${esc(cur.v[id]||'')}"></div>`).join(''):'';
+ $('gT').textContent=all===1?'1 Punkt braucht noch Angaben':all+' Punkte brauchen noch Angaben';
+ const nh=noteIds.length?`<h2>Kommentar fehlt</h2>`+noteIds.map(id=>{const it=t.all.find(x=>x.id===id);const st=cur.s[id];return `<div class="gi2" data-g="${id}" data-gn="1"><div class="t"><b>${esc(it.l)}<small>${esc(it.g)} · ${st==='wv'?'Wiedervorlage':cur.type==='insp'?'nicht behebbar':it.q==='yn'?'Nein':it.q==='dmg'?'Ja':'Problem'}</small></b><button class="go" data-jump="${id}">Zum Punkt</button></div><textarea class="f" rows="2" data-note="${id}" placeholder="${ph(cur,it,st)}"></textarea></div>`}).join(''):'';
+ $('gL').innerHTML=t.stages.map((s,si)=>{const o=t.all.filter(x=>gateIds.includes(x.id)&&x.si===si);return o.length?`<h2>${esc(s.t)}</h2>`+o.map(it=>`<div class="gi2" data-g="${it.id}"><div class="t"><b>${esc(it.l)}<small>${esc(it.g)}</small></b><button class="go" data-jump="${it.id}">Jetzt prüfen</button></div><textarea class="f" rows="2" data-reason="${it.id}" placeholder="Warum nicht geprüft? z. B. Teil fehlt, Kunde hat Schlüssel nicht dagelassen">${esc((cur.r||{})[it.id]||'')}</textarea></div>`).join(''):''}).join('')+nh+ph2;
+ updGate();
+}
+const hasN=id=>!!(cur.n[id]||'').trim();
+function updGate(){const miss=gateIds.filter(id=>!why(cur,id)).length+noteIds.filter(id=>!hasN(id)).length+peopleIds.filter(id=>!(cur.v[id]||'').trim()).length;$('gP').textContent=miss?`Noch ${miss} ohne Angabe`:'Alles ausgefüllt';$('gGo').disabled=!!miss;
+ document.querySelectorAll('.gi2').forEach(g=>g.classList.toggle('okd',g.dataset.gp?!!(cur.v[g.dataset.g]||'').trim():g.dataset.gn?hasN(g.dataset.g):!!why(cur,g.dataset.g)))}
+const blocked=()=>openItems(cur).length+needNote(cur).length+missPeople(cur).length;
+function toPreview(){const w=wvItems(cur).length;if(!w)return preview();$('dlgB').innerHTML=`<div class="eb">Wiedervorlage</div><h2 id="dlgT">${w===1?'1 Punkt ist':w+' Punkte sind'} noch nicht fertig</h2><p>Das Rad ist noch nicht fertig. Die Punkte erscheinen nur auf der internen Seite als To-do, nicht auf der Kundenseite.</p><div class="a"><button class="pill s" data-d="close">Zurück</button><button class="pill" data-d="pv">Trotzdem drucken</button></div>`;$('dlg').style.display='flex'}
+$('toPrint').onclick=()=>{if(blocked()){renderGate();show('gate')}else toPreview()};
+$('gGo').onclick=()=>{if(!blocked())toPreview()};
+$('gBack').onclick=()=>{renderEdit();show('edit')};
+$('pvBack').onclick=()=>show('edit');
+let asked=false;
+function doPrint(){if(blocked()){renderGate();show('gate');return}asked=false;try{window.print()}catch(e){}setTimeout(()=>{if(!asked){asked=true;dialog('ask')}},600)}
+window.addEventListener('afterprint',()=>{if(cur&&$('pv').style.display==='block'&&!asked){asked=true;dialog('ask')}});
+$('doPrint').onclick=doPrint;
+$('undo').onclick=()=>{if(toDel){db.splice(toDel.i,0,toDel.e);save();renderList();toDel=null}$('toast').style.display='none'};
+$('wipe').onclick=()=>{$('dlgB').innerHTML=`<div class="eb">Alles löschen</div><h2 id="dlgT">${db.length} Laufzettel löschen?</h2><p>Nicht gedruckte Zettel sind danach weg.</p><div class="a"><button class="pill s" data-d="close">Abbrechen</button><button class="pill d" id="wipeOk">Alle löschen</button></div>`;$('dlg').style.display='flex';$('wipeOk').onclick=()=>{db=[];save();renderList();$('dlg').style.display='none'}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').style.display='none'});
+renderList();
+}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
