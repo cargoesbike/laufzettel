@@ -228,7 +228,7 @@ textarea.f{min-height:84px;resize:vertical}
     <button class="pill s" id="pvBack">Zurück</button><div class="sp"></div>
     <button class="pill" id="mkPdf">PDF erstellen</button>
     <button class="pill" id="sharePdf" hidden>Drucken / Sichern</button>
-  </div><div class="wrap hint"><span id="pvMsg">2 Seiten A4. Erst das PDF erstellen, dann drucken oder in Dateien sichern.</span> <button class="lnk2" id="openPdf" hidden>PDF öffnen</button><button class="lnk2" id="doPrint">Browser-Druck</button></div></div>
+  </div><div class="wrap hint"><span id="pvMsg">2 Seiten A4. Erst das PDF erstellen, dann drucken oder in Dateien sichern.</span> <button class="lnk2" id="openPdf" hidden>PDF herunterladen</button><button class="lnk2" id="doPrint">Browser-Druck</button></div></div>
   <div class="pl">Seite 1 · für den Kunden</div>
   <div class="sheet" id="sh1"></div>
   <div class="pl">Seite 2 · intern</div>
@@ -266,7 +266,7 @@ const T={
      {t:'Auspacken',i:[C('Verpackung entfernen'),C('Auf Vollständigkeit prüfen'),TX('Rahmennummer')]},
      {t:'Rahmen-Check',i:[D('Kratzer',1),D('Macken oder Dellen',1),Q('Anbauteile möglich?'),Q('Bremsaufnahme plan?'),D('Sonstige Mängel')]},
      {t:'Bremsen',i:[Q('Druckpunkt vorhanden?'),Q('Scheiben gerade?'),Q('Sattelsitz gerade?')]},
-     {t:'Abschluss Pre-Check',i:[TA('Sonstige Mängel'),DT('Datum Qualitätscheck')]}],
+     {t:'Abschluss Pre-Check',i:[TA('Sonstige Mängel',{pl:'Sonstige Kommentare oder Mängel'}),DT('Datum Qualitätscheck')]}],
     sign:{t:'Übernahme bestätigt von Werkstatt. Freigegeben für Aufbau.',f:['Datum','Mechaniker']}},
    {t:'Aufbau',cust:1,groups:[
      {t:'Lenkung & Laufräder',i:[C('Lenker gerade und fest'),C('Steuersatz richtig eingestellt'),C('Laufräder einsetzen'),C('Laufrad schleiffrei, Rundlauf'),C('Reifen Rundlauf'),C('Felgen Rundlauf'),C('Modellspezifische Anleitung beachtet')]},
@@ -282,7 +282,7 @@ const T={
     sign:{t:'Freigegeben für den Verkauf',f:['Datum','Verkäufer']}}]},
  insp:{name:'Inspektion',short:'Inspektion',stat:[['ok','✓','in Ordnung'],['wv',IC_WV,'Wiedervorlage'],['bad','!','nicht behebbar']],
   who:v=>v.name||'Name fehlt',rad:v=>v.rad||'Rad noch nicht eingetragen',
-  cust:{title:'Inspektion',intro:'',meta:['name','rad','umfang'],date:'datum',mech:'deinmechaniker',bye:'Gute Fahrt!',after:['wasichdirnocherzaehlenwollte','verbautebauteile','naechsterservicein']},
+  cust:{title:'Inspektion',intro:'',meta:['name','rad','umfang'],date:'datum',mech:'deinmechaniker',bye:'Gute Fahrt!',after:['naechsterservicein'],nofree:['wasichdirnocherzaehlenwollte','verbautebauteile']},
   stages:[
    {t:'Annahme',groups:[{t:'Annahme',i:[SE('Umfang',['S','M','L']),TX('Name'),TX('Rad'),TX('Tel'),SE('Schlüssel',['analog','digital']),TX('Leasing-ID'),TA('Was ist zu tun'),TX('KVA'),DT('Bis wann ist das Rad fertig')]}]},
    {t:'Prüfung',cust:1,groups:[
@@ -361,16 +361,16 @@ function page1(e){
  let h=`<div class="hd"><div><div class="lg">CARGOESBIKE</div><h1>${esc(c.title)}</h1></div>${e.type==='insp'?`<div class="leg">${t.stat.filter(x=>x[0]!=='wv').map(x=>x[1]+' '+(x[0]==='bad'?'Austausch nötig':x[2])).join(' · ')}</div>`:''}</div>`;
  h+=`<div class="meta">${c.meta.map(k=>`<div><span>${esc(label(e.type,k))}</span>${esc(fmtV(e.type,k,v[k]))}</div>`).join('')}</div>`;
  if(c.intro)h+=`<p class="intro">${esc(c.intro)}</p>`;
- const groups=[];t.all.filter(it=>it.cu&&!(c.after||[]).includes(it.id)&&![c.date,c.mech].includes(it.id)).forEach(it=>{let g=groups.find(x=>x.t===it.g);if(!g)groups.push(g={t:it.g,i:[]});g.i.push(it)});
+ const groups=[];t.all.filter(it=>it.cu&&it.k!=='ta'&&!(c.after||[]).includes(it.id)&&![c.date,c.mech].includes(it.id)).forEach(it=>{let g=groups.find(x=>x.t===it.g);if(!g)groups.push(g={t:it.g,i:[]});g.i.push(it)});
  groups.forEach(g=>{
   const rows=g.i.map(it=>{
-   if(it.k==='c'){const st=e.s[it.id];if(e.type==='aufbau'?st!=='ok':(!st||st==='wv'))return'';return `<div class="r"><span class="bx${st==='bad'?' bad':''}">${sym(st)}</span><span>${esc(it.l.replace(/^ggf\. /,''))}${st==='bad'&&e.n[it.id]?` <em>– ${esc(e.n[it.id])}</em>`:''}</span></div>`}
-   if(it.k==='ta')return e.v[it.id]?`<div class="r" style="grid-column:1/-1"><span>${esc(e.v[it.id])}</span></div>`:'';
+   if(it.k==='c'){const st=e.s[it.id];if(e.type==='aufbau'?st!=='ok':(!st||st==='wv'))return'';return `<div class="r"><span class="bx${st==='bad'?' bad':''}">${sym(st)}</span><span>${esc(it.l.replace(/^ggf\. /,''))}</span></div>`}
+   if(it.k==='ta')return '';
    return e.v[it.id]?`<div class="r"><span class="bx">✓</span><span>${esc(it.l)}: <b>${esc(fmtV(e.type,it.id,e.v[it.id]))}</b></span></div>`:'';
   }).join('');
   if(rows)h+=`<h4>${esc(g.t)}</h4><div class="gi">${rows}</div>`;
  });
- if(e.type==='insp'){const nr=t.all.filter(it=>it.k==='c'&&it.cu&&!e.s[it.id]&&why(e,it.id));if(nr.length)h+=`<h4>Nicht geprüft</h4><div class="gi">${nr.map(it=>`<div class="r"><span class="bx">–</span><span>${esc(it.l)} <em>– ${esc(why(e,it.id))}</em></span></div>`).join('')}</div>`}
+ if(e.type==='insp'){const nr=t.all.filter(it=>it.k==='c'&&it.cu&&!e.s[it.id]&&why(e,it.id));if(nr.length)h+=`<h4>Nicht geprüft</h4><div class="gi">${nr.map(it=>`<div class="r"><span class="bx">–</span><span>${esc(it.l)}</span></div>`).join('')}</div>`}
  (c.after||[]).forEach(k=>{if(v[k])h+=`<div class="nt"><em>${esc(label(e.type,k))}</em>${esc(v[k])}</div>`});
  h+=`<div class="sg"><div><b>${esc(fmtD(v[c.date]))}</b>Datum</div><div><b>${esc(v[c.mech]||'')}</b>Dein Mechaniker</div><div><b></b>Unterschrift Werkstatt</div></div><div class="bye">${esc(c.bye)}</div>`;
  return h;
@@ -378,7 +378,7 @@ function page1(e){
 /* Seite 2: intern */
 function page2(e){
  const t=T[e.type],v=e.v,c=t.cust;
- let h=`<div class="hd"><div><div class="lg">CARGOESBIKE · intern</div><h1>Offene To-dos</h1></div><div class="leg">${esc(t.who(v))}<br>${esc(t.rad(v))}${v.rahmen?' · '+esc(v.rahmen):''}</div></div>`;
+ let h=`<div class="hd"><div><div class="lg">CARGOESBIKE · intern</div><h1>Interne Notizen ${e.type==='insp'?'Inspektion':'Auslieferung'}</h1></div><div class="leg">${esc(t.who(v))}<br>${esc(t.rad(v))}${v.rahmen?' · '+esc(v.rahmen):''}</div></div>`;
  const nr=t.all.filter(it=>it.k==='c'&&!e.s[it.id]&&why(e,it.id));
  if(nr.length)h+=`<div class="stg">Nicht geprüft (${nr.length})</div><div class="gi">${nr.map(it=>`<div class="r"><span class="bx"></span><span>${esc(it.l)} <em>· ${esc(it.g)} – ${esc(why(e,it.id))}</em></span></div>`).join('')}</div>`;
  const open=t.all.filter(it=>it.k==='c'&&!done(e,it));
@@ -390,8 +390,8 @@ function page2(e){
  if(bad.length)h+=`<div class="stg">${e.type==='insp'?'Nicht behebbar – Austausch nötig':'Mängel'} (${bad.length})</div><div class="gi">${bad.map(it=>`<div class="r"><span class="bx bad">!</span><span>${esc(it.l)}${it.q?' <b>'+(it.q==='yn'?'Nein':'Ja')+'</b>':''}${e.n[it.id]?` <em>– ${esc(e.n[it.id])}</em>`:''}</span></div>`).join('')}</div>`;
  const internF=t.all.filter(it=>!['c','ta'].includes(it.k)&&!it.cu&&!c.meta.includes(it.id)&&!['pruefer','anlief'].includes(it.id));
  h+=`<div class="stg">Interne Angaben</div><div class="fs">${internF.map(it=>`<div><span>${esc(it.l.replace(/\?$/,''))}:</span> ${esc(fmtV(e.type,it.id,v[it.id]))||'–'}</div>`).join('')}</div>`;
- const notes=t.all.filter(it=>it.k==='ta'&&(!it.cu)&&v[it.id]&&!(c.after||[]).includes(it.id));
- notes.forEach(it=>h+=`<div class="nt"><em>${esc(it.l)}</em>${esc(v[it.id])}</div>`);
+ const notes=t.all.filter(it=>it.k==='ta'&&v[it.id]);
+ notes.forEach(it=>h+=`<div class="nt"><em>${esc(it.pl||it.l)}</em>${esc(v[it.id])}</div>`);
  if(e.type==='insp')h+=`<div class="stg">Verantwortlich</div><div class="fs" style="grid-template-columns:1fr"><div><span>Mechaniker:</span> <b>${esc(v.deinmechaniker||'')}</b> · ${esc(fmtD(v.datum))}</div></div>`;
  const signs=t.stages.filter(s=>s.sign);
  if(signs.length)h+=`<div class="stg">Verantwortliche</div><div class="fs" style="grid-template-columns:1fr"><div><span>Annahme</span> Erstprüfer: <b>${esc(v.pruefer||'')}</b> · ${esc(fmtD(v.anlief))}</div>${signs.map(s=>`<div><span>${esc(s.sign.t)}</span> ${s.sign.ids.map((id,j)=>esc(s.sign.f[j])+': <b>'+esc(fmtV(e.type,id,v[id]))+'</b>').join(' · ')}</div>`).join('')}</div>`;
@@ -434,7 +434,9 @@ $('back').onclick=()=>{cur=null;renderList();show('list')};
 let pdfFile=null,pdfUrl=null;
 function resetPdf(){if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfFile=pdfUrl=null;$('mkPdf').hidden=false;$('mkPdf').disabled=false;$('mkPdf').textContent='PDF erstellen';$('sharePdf').hidden=true;$('openPdf').hidden=true;$('pvMsg').textContent='2 Seiten A4. Erst das PDF erstellen, dann drucken oder in Dateien sichern.'}
 function preview(){$('sh1').innerHTML=page1(cur);$('sh2').innerHTML=page2(cur);resetPdf();show('pv')}
-const fname=e=>{const t=T[e.type];return ('Laufzettel '+t.short+' '+t.who(e.v)+' '+fmtD(today())).replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf'};
+// Dateiname: Kunde_Datum_Rad_Art.pdf, z. B. Familie Muster_2026-12-14_Urban Arrow Family_Aufbau.pdf
+const clean=x=>String(x||'').replace(/[^\p{L}\p{N} .-]+/gu,' ').replace(/\s+/g,' ').trim();
+const fname=e=>{const t=T[e.type],v=e.v;const kunde=clean(e.type==='insp'?v.name:v.kunde)||'ohne Kunde',rad=clean(e.type==='insp'?v.rad:v.modell)||'ohne Rad';return [kunde,today(),rad,t.short].join('_').slice(0,120)+'.pdf'};
 async function makePdf(){
  if(blocked()){renderGate();show('gate');return}
  if(!window.jspdf||!window.html2canvas){$('pvMsg').textContent='PDF-Werkzeug lädt noch. Bitte gleich nochmal tippen.';return}
@@ -464,12 +466,12 @@ async function makePdf(){
  finally{box.remove()}
 }
 $('mkPdf').onclick=makePdf;
-$('sharePdf').onclick=()=>{if(!pdfFile)return;navigator.share({files:[pdfFile],title:pdfFile.name}).then(()=>{asked=true;dialog('ask')}).catch(e=>{if(e&&e.name!=='AbortError')$('pvMsg').textContent='Teilen hat nicht geklappt. Bitte „PDF öffnen“ versuchen.'})};
-$('openPdf').onclick=()=>{if(!pdfUrl)return;const a=document.createElement('a');a.href=pdfUrl;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{asked=true;dialog('ask')},900)};
+$('sharePdf').onclick=()=>{if(!pdfFile)return;navigator.share({files:[pdfFile]}).then(()=>{asked=true;dialog('ask')}).catch(e=>{if(e&&e.name!=='AbortError')$('pvMsg').textContent='Teilen hat nicht geklappt. Bitte „PDF öffnen“ versuchen.'})};
+$('openPdf').onclick=()=>{if(!pdfUrl)return;const a=document.createElement('a');a.href=pdfUrl;a.download=pdfFile.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{asked=true;dialog('ask')},900)};
 let gateIds=[],noteIds=[],peopleIds=[];
 function renderGate(){
  const t=T[cur.type];gateIds=openItems(cur).map(x=>x.id);noteIds=needNote(cur).map(x=>x.id);peopleIds=missPeople(cur).map(x=>x[0]);const all=gateIds.length+noteIds.length+peopleIds.length;
- $('gS').textContent=(gateIds.length?(cur.type==='insp'?'Prüfe die Punkte noch, oder schreib dazu, warum sie nicht geprüft werden konnten. Diese Begründung steht auf beiden Seiten: auf der Kundenseite unter „Nicht geprüft“ und auf der internen Seite. ':'Prüfe die Punkte noch, oder schreib dazu, warum sie nicht geprüft werden konnten. Diese Begründung steht nur auf der internen Seite, nicht auf der Kundenseite. '):'')+(peopleIds.length?'Jeder Abschnitt braucht eine verantwortliche Person, sonst kann nicht gedruckt werden.':'');
+ $('gS').textContent=(gateIds.length?'Prüfe die Punkte noch, oder schreib dazu, warum sie nicht geprüft werden konnten. Diese Begründung steht nur auf der internen Seite, nicht auf der Kundenseite. ':'')+(peopleIds.length?'Jeder Abschnitt braucht eine verantwortliche Person, sonst kann nicht gedruckt werden.':'');
  const ph2=peopleIds.length?`<h2>Verantwortliche fehlen</h2>`+people(cur).filter(x=>peopleIds.includes(x[0])).map(([id,sec,role])=>`<div class="gi2" data-g="${id}" data-gp="1"><div class="t"><b>${esc(sec)}<small>${esc(role)}</small></b></div><input class="f" data-v="${id}" placeholder="Name" value="${esc(cur.v[id]||'')}"></div>`).join(''):'';
  $('gT').textContent=all===1?'1 Punkt braucht noch Angaben':all+' Punkte brauchen noch Angaben';
  const nh=noteIds.length?`<h2>Kommentar fehlt</h2>`+noteIds.map(id=>{const it=t.all.find(x=>x.id===id);const st=cur.s[id];return `<div class="gi2" data-g="${id}" data-gn="1"><div class="t"><b>${esc(it.l)}<small>${esc(it.g)} · ${st==='wv'?'Wiedervorlage':cur.type==='insp'?'nicht behebbar':it.q==='yn'?'Nein':it.q==='dmg'?'Ja':'Problem'}</small></b><button class="go" data-jump="${id}">Zum Punkt</button></div><textarea class="f" rows="2" data-note="${id}" placeholder="${ph(cur,it,st)}"></textarea></div>`}).join(''):'';
