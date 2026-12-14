@@ -178,7 +178,14 @@ textarea.f{min-height:84px;resize:vertical}
 #pv .pb .sp{flex:1}
 #pv .pb .pill{background:var(--neon);color:#111}
 #pv .pb .pill.s{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
-#pv .hint{font-size:13px;color:#ecefb4;padding:10px 0 0}
+#pv .hint{font-size:13px;color:#ecefb4;padding:6px 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+[hidden]{display:none!important}
+.lnk2{background:none;border:0;color:#ecefb4;text-decoration:underline;min-height:40px;padding:0;font-size:13px}
+#pv .pill:disabled{opacity:.6}
+.pdfbox .sheet{width:794px!important;margin:0!important;padding:42px 45px!important;font-size:9.5pt!important}
+.pdfbox .sheet .gi,.pdfbox .sheet .fs:not([style]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pdfbox .sheet .fs:not([style]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pdfbox .sheet .meta{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #pv .pl{color:#fff;font:500 12px Roboto,sans-serif;letter-spacing:.08em;text-transform:uppercase;width:min(210mm,100% - 24px);margin:18px auto 6px}
 .sheet{background:#fff;color:#111;width:min(210mm,100% - 24px);margin:0 auto 12px;padding:11mm 12mm;font:9.5pt/1.35 Roboto,Arial,sans-serif;color-scheme:light}
 .sheet .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;gap:12px}
@@ -206,7 +213,7 @@ textarea.f{min-height:84px;resize:vertical}
 .sheet .fs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px}
 .sheet .fs div{padding:2px 0;border-bottom:1px dotted #ccc}
 .sheet .fs span{color:#5a5a5a}
-@media screen and (max-width:600px){.sheet{padding:16px;font-size:8.5pt}.sheet .gi,.sheet .fs{grid-template-columns:1fr}.sheet .meta{grid-template-columns:1fr 1fr}#pv .hint{display:none}}
+@media screen and (max-width:600px){.sheet{padding:16px;font-size:8.5pt}.sheet .gi,.sheet .fs{grid-template-columns:1fr}.sheet .meta{grid-template-columns:1fr 1fr}}
 @page{size:A4;margin:10mm}
 @media print{
   body>*:not(#pv){display:none!important}
@@ -219,8 +226,9 @@ textarea.f{min-height:84px;resize:vertical}
 <div id="pv">
   <div class="pb"><div class="wrap">
     <button class="pill s" id="pvBack">Zurück</button><div class="sp"></div>
-    <button class="pill" id="doPrint">Drucken / PDF</button>
-  </div><div class="wrap hint">2 Seiten A4. Für ein PDF auf dem iPhone: im Druckdialog auf „Teilen“ → „In Dateien sichern“.</div></div>
+    <button class="pill" id="mkPdf">PDF erstellen</button>
+    <button class="pill" id="sharePdf" hidden>Drucken / Sichern</button>
+  </div><div class="wrap hint"><span id="pvMsg">2 Seiten A4. Erst das PDF erstellen, dann drucken oder in Dateien sichern.</span> <button class="lnk2" id="openPdf" hidden>PDF öffnen</button><button class="lnk2" id="doPrint">Browser-Druck</button></div></div>
   <div class="pl">Seite 1 · für den Kunden</div>
   <div class="sheet" id="sh1"></div>
   <div class="pl">Seite 2 · intern</div>
@@ -241,6 +249,8 @@ textarea.f{min-height:84px;resize:vertical}
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="bx" id="dlgB"></div></div>
 <div id="toast"><span id="toastT"></span><button id="undo">Rückgängig</button></div>
 
+<script src="html2canvas.min.js" defer></script>
+<script src="jspdf.umd.min.js" defer></script>
 <script>
 {
 // k: c=Prüfpunkt, yn, t, d, ta, n, sel · x=nur intern (nie auf Kundenseite) · c1=auf Kundenseite, obwohl Phase intern
@@ -395,7 +405,7 @@ function dialog(step){
  const b=$('dlgB');
  if(step==='ask')b.innerHTML=`<div class="eb">Nach dem Druck</div><h2 id="dlgT">Sind beide Seiten gedruckt?</h2><p>Kundenseite und interne Seite: vollständig und lesbar?</p><div class="a"><button class="pill s" data-d="no">Nein</button><button class="pill" data-d="yes">Ja</button></div>`;
  if(step==='del')b.innerHTML=`<div class="eb">Lokale Daten</div><h2 id="dlgT">Jetzt vom Gerät löschen?</h2><p>„${esc(T[cur.type].who(cur.v))}, ${esc(T[cur.type].rad(cur.v))}“ wird mit allen Eingaben gelöscht. Danach gibt es nur noch den Ausdruck.</p><div class="a"><button class="pill s" data-d="keep">Behalten</button><button class="pill" data-d="del">Löschen</button></div>`;
- if(step==='no')b.innerHTML=`<div class="eb">Druck fehlgeschlagen</div><h2 id="dlgT">Nichts wurde gelöscht.</h2><p>Die Daten bleiben gespeichert. Prüfe Drucker oder Papier und versuche es noch einmal.</p><div class="a"><button class="pill s" data-d="close">Später</button><button class="pill" data-d="again">Nochmal</button></div>`;
+ if(step==='no')b.innerHTML=`<div class="eb">Druck fehlgeschlagen</div><h2 id="dlgT">Nichts wurde gelöscht.</h2><p>Die Daten bleiben gespeichert. Prüfe Drucker oder Papier und versuche es noch einmal.</p><div class="a"><button class="pill s" data-d="close">Später</button><button class="pill" data-d="again">Zur Vorschau</button></div>`;
  $('dlg').style.display='flex';b.querySelector('button:last-child').focus();
 }
 function toast(msg){$('toastT').textContent=msg;$('toast').style.display='flex';clearTimeout(undoT);undoT=setTimeout(()=>{$('toast').style.display='none';toDel=null},8000)}
@@ -412,7 +422,7 @@ document.addEventListener('click',ev=>{
  if(d==='pv'){$('dlg').style.display='none';preview();return}
  if(d==='no')return dialog('no');
  if(d==='yes')return dialog('del');
- if(d==='again'){$('dlg').style.display='none';doPrint();return}
+ if(d==='again'){$('dlg').style.display='none';return}
  if(d==='close'||d==='keep'){$('dlg').style.display='none';return}
  if(d==='del'){toDel={e:cur,i:db.indexOf(cur)};db=db.filter(x=>x!==cur);save();$('dlg').style.display='none';cur=null;renderList();show('list');toast('Laufzettel gelöscht');return}
 });
@@ -421,7 +431,41 @@ const filled=e=>Object.entries(e.v).filter(([k,x])=>String(x??'').trim()&&!(k===
 $('delE').onclick=()=>{const n=filled(cur),t=T[cur.type];if(!n){toDel={e:cur,i:db.indexOf(cur)};db=db.filter(x=>x!==cur);save();cur=null;renderList();show('list');toast('Leerer Laufzettel gelöscht');return}
  $('dlgB').innerHTML=`<div class="eb">Achtung</div><h2 id="dlgT">Laufzettel löschen?</h2><p>„${esc(t.who(cur.v))}, ${esc(t.rad(cur.v))}“ enthält schon ${n} Angabe${n>1?'n':''}. Wurde der Laufzettel noch nicht gedruckt, sind sie danach verloren.</p><div class="a"><button class="pill s" data-d="close">Abbrechen</button><button class="pill d" data-d="del">Löschen</button></div>`;$('dlg').style.display='flex';$('dlgB').querySelector('button').focus()};
 $('back').onclick=()=>{cur=null;renderList();show('list')};
-function preview(){$('sh1').innerHTML=page1(cur);$('sh2').innerHTML=page2(cur);show('pv')}
+let pdfFile=null,pdfUrl=null;
+function resetPdf(){if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfFile=pdfUrl=null;$('mkPdf').hidden=false;$('mkPdf').disabled=false;$('mkPdf').textContent='PDF erstellen';$('sharePdf').hidden=true;$('openPdf').hidden=true;$('pvMsg').textContent='2 Seiten A4. Erst das PDF erstellen, dann drucken oder in Dateien sichern.'}
+function preview(){$('sh1').innerHTML=page1(cur);$('sh2').innerHTML=page2(cur);resetPdf();show('pv')}
+const fname=e=>{const t=T[e.type];return ('Laufzettel '+t.short+' '+t.who(e.v)+' '+fmtD(today())).replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()+'.pdf'};
+async function makePdf(){
+ if(blocked()){renderGate();show('gate');return}
+ if(!window.jspdf||!window.html2canvas){$('pvMsg').textContent='PDF-Werkzeug lädt noch. Bitte gleich nochmal tippen.';return}
+ const b=$('mkPdf');b.disabled=true;b.textContent='PDF wird erstellt …';
+ const box=document.createElement('div');box.className='pdfbox';box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';
+ ['sh1','sh2'].forEach(id=>{const c=$(id).cloneNode(true);c.removeAttribute('id');box.appendChild(c)});
+ document.body.appendChild(box);
+ try{
+  try{await document.fonts.ready}catch(e){}
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});let first=true;
+  for(const el of box.children){
+   const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false});
+   const pageH=Math.floor(cv.width*297/210);
+   for(let y=0;y<cv.height;y+=pageH){
+    const h=Math.min(pageH,cv.height-y),pc=document.createElement('canvas');pc.width=cv.width;pc.height=h;
+    const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    if(!first)pdf.addPage();first=false;
+    pdf.addImage(pc.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,h*210/cv.width);
+   }
+  }
+  const blob=pdf.output('blob');pdfFile=new File([blob],fname(cur),{type:'application/pdf'});pdfUrl=URL.createObjectURL(blob);
+  b.hidden=true;$('openPdf').hidden=false;
+  const can=navigator.canShare&&navigator.canShare({files:[pdfFile]});
+  $('sharePdf').hidden=!can;
+  $('pvMsg').textContent=can?'PDF ist fertig. „Drucken / Sichern“ öffnet das Teilen-Menü mit Drucken und „In Dateien sichern“.':'PDF ist fertig.';
+ }catch(err){b.disabled=false;b.textContent='PDF erstellen';$('pvMsg').textContent='PDF konnte nicht erstellt werden. Bitte „Browser-Druck“ versuchen.'}
+ finally{box.remove()}
+}
+$('mkPdf').onclick=makePdf;
+$('sharePdf').onclick=()=>{if(!pdfFile)return;navigator.share({files:[pdfFile],title:pdfFile.name}).then(()=>{asked=true;dialog('ask')}).catch(e=>{if(e&&e.name!=='AbortError')$('pvMsg').textContent='Teilen hat nicht geklappt. Bitte „PDF öffnen“ versuchen.'})};
+$('openPdf').onclick=()=>{if(!pdfUrl)return;const a=document.createElement('a');a.href=pdfUrl;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{asked=true;dialog('ask')},900)};
 let gateIds=[],noteIds=[],peopleIds=[];
 function renderGate(){
  const t=T[cur.type];gateIds=openItems(cur).map(x=>x.id);noteIds=needNote(cur).map(x=>x.id);peopleIds=missPeople(cur).map(x=>x[0]);const all=gateIds.length+noteIds.length+peopleIds.length;

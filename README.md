@@ -36,19 +36,22 @@ angelegt wurde, ist in der Home-Bildschirm-App nicht zu sehen.
 
 ## Drucken und PDF
 
-- „Drucken“ in der App → Druckvorschau → **„Drucken / PDF“**.
-- Drucker: im iOS-Druckdialog den AirPrint-Drucker wählen.
-- PDF: im Druckdialog auf **Teilen** tippen → **„In Dateien sichern“** (z. B. in einen Drive- oder OneDrive-Ordner).
-- Danach fragt die App: „Sind beide Seiten gedruckt?“ → Ja → Löschen.
+Die App erzeugt das PDF selbst auf dem Gerät. Es wird nichts hochgeladen.
 
-Vor dem ersten echten Einsatz einmal testen, ob der Druckdialog aus der Home-Bildschirm-App heraus
-erscheint. Falls nicht: die Adresse in Safari öffnen und dort drucken (dann aber dort auch erfassen,
-siehe Hinweis zu getrennten Speichern).
+1. „Drucken“ in der App → Vorschau → **„PDF erstellen“** (dauert ein paar Sekunden).
+2. **„Drucken / Sichern“** öffnet das Teilen-Menü des iPhones:
+   - **Drucken** → AirPrint-Drucker wählen
+   - **In Dateien sichern** → z. B. in einen Drive- oder OneDrive-Ordner
+3. Danach fragt die App: „Sind beide Seiten gedruckt?“ → Ja → Löschen.
+
+Ausweichwege in der Vorschau:
+- **PDF öffnen** zeigt das PDF im Browser, dort über das Teilen-Symbol drucken oder sichern.
+- **Browser-Druck** nutzt den Druckbefehl des Browsers (funktioniert am Computer und auf Android, auf dem iPhone nicht zuverlässig).
 
 ## Updates einspielen
 
 1. Geänderte Dateien im Repository ersetzen.
-2. In `sw.js` die Zeile `const CACHE='laufzettel-v3';` hochzählen (`v4`, `v5`, …).
+2. In `sw.js` die Zeile `const CACHE='laufzettel-v4';` hochzählen (`v5`, `v6`, …).
 3. Die App auf dem iPhone einmal mit Netz öffnen, schließen, wieder öffnen.
 
 Gespeicherte Laufzettel bleiben bei Updates erhalten (Speicherschlüssel `cgb-laufzettel-v1`).
@@ -72,3 +75,4 @@ Laufzettel offen sind.
 ## Lizenzen
 
 Schriften Oswald und Roboto: SIL Open Font License, siehe `LICENSE-Oswald.txt` und `LICENSE-Roboto.txt`.
+PDF-Erzeugung: jsPDF 4.2.1 und html2canvas 1.4.1, MIT-Lizenz, siehe `LICENSE-jsPDF.txt` und `LICENSE-html2canvas.txt`.
